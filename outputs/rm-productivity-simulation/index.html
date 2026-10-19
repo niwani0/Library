@@ -1,0 +1,563 @@
+<title>RM Productivity Constraints</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Public+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: control panel of seven levers on the left, outcome instruments on the right; scenario bar on top. */
+:root {
+  --bg: #f6f7f6;
+  --surface: #ffffff;
+  --ink: #15201d;
+  --ink-2: #4b5653;
+  --ink-3: #79827f;
+  --rule: #dfe3e1;
+  --rule-strong: #c4cac7;
+  --accent: #1f4b43;
+  --accent-soft: #e3ece9;
+  --effort: #2a78d6;
+  --time: #eb6834;
+  --pipeline: #1baf7a;
+  --good: #107a3a;
+  --bad: #b3261e;
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Public Sans", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111615; --surface: #1a201e; --ink: #eef1ef; --ink-2: #b9c1be; --ink-3: #8b9592;
+    --rule: #2c3431; --rule-strong: #3d4643; --accent: #8fc7b8; --accent-soft: #243330;
+    --effort: #3987e5; --time: #d95926; --pipeline: #199e70; --good: #5cc488; --bad: #f08a80;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111615; --surface: #1a201e; --ink: #eef1ef; --ink-2: #b9c1be; --ink-3: #8b9592;
+  --rule: #2c3431; --rule-strong: #3d4643; --accent: #8fc7b8; --accent-soft: #243330;
+  --effort: #3987e5; --time: #d95926; --pipeline: #199e70; --good: #5cc488; --bad: #f08a80;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 24px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+h1 { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.05rem; font-weight: 600; }
+.eyebrow { font-size: 0.72rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+.lede { max-width: 68ch; color: var(--ink-2); margin: 8px 0 0; }
+.note { font-size: 0.8rem; color: var(--ink-3); }
+.num { font-family: var(--font-display); font-variant-numeric: tabular-nums; }
+header { display: grid; gap: 4px; }
+
+.scenarios { display: grid; gap: 12px; }
+.scenario-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.scenario-buttons button {
+  font: 600 0.9rem var(--font-body); padding: 8px 14px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--rule-strong); background: var(--surface); color: var(--ink);
+}
+.scenario-buttons button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.scenario-buttons button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.talk { margin: 0; padding: 12px 16px; background: var(--accent-soft); border-radius: 6px; max-width: 80ch; }
+.talk strong { font-family: var(--font-display); }
+
+.grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 18px; display: grid; gap: 16px; min-width: 0; }
+.levers { display: grid; gap: 4px; }
+.group-label { margin-top: 10px; }
+.group-label:first-child { margin-top: 0; }
+.lever { display: grid; gap: 4px; padding-block: 10px; border-top: 1px solid var(--rule); }
+.lever-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.lever-head label { font-weight: 600; }
+.lever-value { font-size: 0.95rem; }
+.lever input[type="range"] { width: 100%; accent-color: var(--accent); margin: 2px 0; }
+.lever-foot { display: grid; gap: 2px; font-size: 0.78rem; color: var(--ink-3); }
+.marginal { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.marginal.up { color: var(--good); }
+.marginal.down { color: var(--bad); }
+.marginal.flat { color: var(--ink-3); }
+
+.outcomes { display: grid; gap: 24px; min-width: 0; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+@media (max-width: 620px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi { background: var(--surface); padding: 14px 16px; display: grid; gap: 2px; }
+.kpi .value { font-size: 1.55rem; font-weight: 600; line-height: 1.2; }
+.kpi .delta { font-size: 0.8rem; font-variant-numeric: tabular-nums; color: var(--ink-3); }
+.kpi .delta.up { color: var(--good); }
+.kpi .delta.down { color: var(--bad); }
+
+.binding-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; border: 1px solid var(--rule-strong); }
+.swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex: none; }
+.caps { display: grid; gap: 10px; }
+.cap { display: grid; grid-template-columns: 150px minmax(0, 1fr) 64px; align-items: center; gap: 12px; }
+@media (max-width: 480px) { .cap { grid-template-columns: 96px minmax(0, 1fr) 52px; gap: 8px; } }
+.cap-label { font-size: 0.85rem; display: flex; align-items: center; gap: 6px; }
+.cap-label small { display: block; color: var(--ink-3); font-size: 0.74rem; }
+.cap-track { height: 14px; position: relative; }
+.cap-bar { height: 100%; border-radius: 0 4px 4px 0; transition: width 200ms ease; }
+.cap-limit { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
+.cap-value { text-align: right; font-size: 0.9rem; }
+.cap.binding .cap-label { font-weight: 600; }
+.cap:not(.binding) .cap-bar { opacity: 0.45; }
+.hours { font-size: 0.85rem; color: var(--ink-2); margin: 0; }
+
+.chart-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+select { font: 500 0.9rem var(--font-body); padding: 6px 10px; border-radius: 6px; border: 1px solid var(--rule-strong); background: var(--surface); color: var(--ink); }
+.chart-scroll { overflow-x: auto; }
+.chart-box { position: relative; min-width: 520px; }
+#curve { width: 100%; height: auto; display: block; }
+.tooltip[hidden] { display: none; }
+#curve text { fill: var(--ink-3); font: 11px var(--font-body); font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.8rem; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend .line-key { width: 18px; height: 2px; background: var(--ink); display: inline-block; }
+.legend .dash-key { width: 18px; height: 0; border-top: 2px dashed var(--ink-3); display: inline-block; }
+.tooltip {
+  position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--rule-strong); border-radius: 6px;
+  padding: 8px 10px; font-size: 0.8rem; display: grid; gap: 2px; min-width: 150px; box-shadow: 0 4px 14px rgb(0 0 0 / 0.12);
+}
+
+details { border-top: 1px solid var(--rule); padding-top: 12px; }
+summary { cursor: pointer; font-family: var(--font-display); font-weight: 600; }
+.table-scroll { overflow-x: auto; margin-top: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; color: var(--ink-2); }
+.limits { margin: 12px 0 0; padding-left: 20px; color: var(--ink-2); max-width: 80ch; display: grid; gap: 6px; }
+@media (prefers-reduced-motion: reduce) { .cap-bar { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Illustrative model · not a forecast</span>
+    <h1>RM productivity as a constrained system</h1>
+    <p class="lede">Each relationship manager can only close what the tightest of three limits allows: how much selling effort they are willing to put in, how many selling hours are left after servicing and admin, and how many qualified opportunities their book produces. Move the levers to see which limit binds, and what the next increment of spend actually buys.</p>
+  </header>
+
+  <section class="scenarios" aria-label="Scenarios">
+    <div class="scenario-buttons" role="group" aria-label="Load a scenario">
+      <button type="button" id="sc-baseline" data-scenario="baseline">Baseline</button>
+      <button type="button" id="sc-incentives" data-scenario="incentives">Incentives only</button>
+      <button type="button" id="sc-overloaded" data-scenario="overloaded">Overloaded RMs</button>
+      <button type="button" id="sc-coordinated" data-scenario="coordinated">Coordinated investment</button>
+    </div>
+    <p class="talk" id="talk" aria-live="polite"></p>
+  </section>
+
+  <div class="grid">
+    <section class="panel" aria-label="Levers">
+      <div>
+        <h2>Levers</h2>
+        <p class="note">The figure under each lever is the change in annual net contribution from the next step (+10 points, or +10 RMs), holding everything else fixed.</p>
+      </div>
+      <div class="levers" id="levers"></div>
+    </section>
+
+    <div class="outcomes">
+      <section class="kpis" aria-label="Outcomes">
+        <div class="kpi"><span class="eyebrow">Annual revenue</span><span class="value num" id="k-revenue"></span><span class="delta" id="d-revenue"></span></div>
+        <div class="kpi"><span class="eyebrow">Revenue per RM</span><span class="value num" id="k-perrm"></span><span class="delta" id="d-perrm"></span></div>
+        <div class="kpi"><span class="eyebrow">Total cost</span><span class="value num" id="k-cost"></span><span class="delta" id="d-cost"></span></div>
+        <div class="kpi"><span class="eyebrow">Net contribution</span><span class="value num" id="k-net"></span><span class="delta" id="d-net"></span></div>
+      </section>
+
+      <section class="panel" aria-label="Binding constraint">
+        <div class="binding-head">
+          <h2>Client meetings per RM per month</h2>
+          <span class="pill" id="binding-pill"></span>
+        </div>
+        <div class="caps" id="caps"></div>
+        <p class="hours" id="hours"></p>
+      </section>
+
+      <section class="panel" aria-label="Response curve">
+        <div class="chart-head">
+          <h2>Response curve</h2>
+          <label class="note" for="sweep">Sweep lever
+            <select id="sweep"></select>
+          </label>
+        </div>
+        <div class="legend" id="legend"></div>
+        <div class="chart-scroll">
+        <div class="chart-box" id="chart-box">
+          <svg id="curve" viewBox="0 0 720 300" role="img" aria-labelledby="curve-desc"><desc id="curve-desc">Annual net contribution as the selected lever moves across its range, with background bands showing which constraint binds.</desc></svg>
+          <div class="tooltip" id="tooltip" hidden></div>
+        </div>
+        </div>
+        <p class="note" id="curve-note"></p>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel" aria-label="Model assumptions">
+    <details>
+      <summary>How the model works</summary>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Quantity</th><th>Rule (per RM, per month)</th></tr></thead>
+          <tbody>
+            <tr><td>Portfolio loading</td><td>30,000 clients ÷ RM headcount</td></tr>
+            <tr><td>Available selling hours</td><td>150 working hours − admin hours (48, cut by up to 55% with admin offload) − servicing hours (0.42 per client, cut by up to 45% with digital servicing)</td></tr>
+            <tr><td>Willing selling hours</td><td>26 hours, raised by up to 160% with incentives</td></tr>
+            <tr><td>Qualified opportunities</td><td>0.17 per client, raised by up to 90% with lead quality</td></tr>
+            <tr><td>Meetings held</td><td>The smallest of: willing hours ÷ 2, available hours ÷ 2, qualified opportunities. The smallest one is the binding constraint.</td></tr>
+            <tr><td>Conversion</td><td>24% of meetings, raised by up to 70% with capability and 25% with proposition</td></tr>
+            <tr><td>Revenue per sale</td><td>$1.3k, raised by up to 30% with proposition</td></tr>
+            <tr><td>Costs (annual)</td><td>$120k per RM; incentive payout up to 15% of revenue; admin offload up to $30k per RM; RM capability up to $12k per RM; digital servicing up to $4m; lead quality up to $2.5m; proposition up to $3m</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Every lever saturates: each additional 10 points does less than the last, even before a constraint binds. All coefficients are invented for illustration.</p>
+      <h3 class="eyebrow" style="margin-top:16px">What this model cannot tell you</h3>
+      <ul class="limits">
+        <li>The binding-constraint result is built in. Taking the minimum of three limits guarantees that pushing a non-binding lever does nothing. Real RM data has to show whether the constraints behave this sharply or blend into each other.</li>
+        <li>It has no conduct risk. Higher incentives with weak capability can raise mis-selling and complaints, which this model counts as revenue.</li>
+        <li>It has no time dimension. Hiring, training and platform builds take quarters to pay back; the model shows a steady state.</li>
+        <li>RMs are identical. Real books differ by segment, tenure and client mix, so the binding constraint will differ by team and market.</li>
+      </ul>
+    </details>
+  </section>
+</div>
+
+<script>
+const CLIENTS = 30000;
+const HOURS = 150;
+const HOURS_PER_MEETING = 2;
+
+const LEVERS = [
+  { key: "incentives", group: "Effort", label: "Sales incentives", min: 0, max: 100, step: 5, unit: "", desc: "Raises the selling hours RMs are willing to put in." },
+  { key: "headcount", group: "Capacity", label: "RM headcount", min: 120, max: 300, step: 5, unit: " RMs", desc: "Sets portfolio loading across a fixed book of 30,000 clients." },
+  { key: "admin", group: "Capacity", label: "Admin offload", min: 0, max: 100, step: 5, unit: "", desc: "Ops support takes paperwork off RMs." },
+  { key: "digital", group: "Capacity", label: "Digital servicing", min: 0, max: 100, step: 5, unit: "", desc: "Routine servicing moves to digital channels." },
+  { key: "leads", group: "Pipeline", label: "Lead quality", min: 0, max: 100, step: 5, unit: "", desc: "Data and analytics raise qualified opportunities per client." },
+  { key: "capability", group: "Conversion", label: "RM capability", min: 0, max: 100, step: 5, unit: "", desc: "Training and coaching lift appointment conversion." },
+  { key: "proposition", group: "Conversion", label: "Proposition strength", min: 0, max: 100, step: 5, unit: "", desc: "Product and pricing lift conversion and revenue per sale." },
+];
+
+const BASELINE = { incentives: 20, headcount: 200, admin: 20, digital: 20, leads: 30, capability: 30, proposition: 30 };
+const SCENARIOS = {
+  baseline: {
+    levers: BASELINE,
+    talk: "<strong>Baseline.</strong> Effort binds. RMs have spare hours and unworked opportunities, so this is the one position where more incentive pays well. Sweep incentives below to see how quickly that changes.",
+  },
+  incentives: {
+    levers: { ...BASELINE, incentives: 90 },
+    talk: "<strong>Incentives only.</strong> Effort rises until RMs run out of selling hours at an incentive level of about 60. Past that, time binds and every extra point of payout lowers net contribution.",
+  },
+  overloaded: {
+    levers: { ...BASELINE, incentives: 90, headcount: 150 },
+    talk: "<strong>Overloaded RMs.</strong> With 200 clients each, servicing and admin absorb most of the month. Time binds almost immediately, so the same incentive spend buys close to nothing and net contribution turns negative.",
+  },
+  coordinated: {
+    levers: { ...BASELINE, incentives: 70, admin: 60, digital: 60, leads: 60, capability: 65, proposition: 50 },
+    talk: "<strong>Coordinated investment.</strong> Admin offload and digital servicing free up selling hours, so the incentive lift now turns into meetings, and capability and proposition make each meeting worth more. Effort binds again, which means incentives earn a positive return here.",
+  },
+};
+
+const CONSTRAINTS = {
+  effort: { label: "Effort", sub: "willing hours ÷ 2", color: "var(--effort)" },
+  time: { label: "Time", sub: "available hours ÷ 2", color: "var(--time)" },
+  pipeline: { label: "Pipeline", sub: "qualified opportunities", color: "var(--pipeline)" },
+};
+
+let state = { ...BASELINE };
+let activeScenario = "baseline";
+let sweepKey = "incentives";
+
+function simulate(levers) {
+  const i = levers.incentives / 100;
+  const a = levers.admin / 100;
+  const d = levers.digital / 100;
+  const q = levers.leads / 100;
+  const c = levers.capability / 100;
+  const p = levers.proposition / 100;
+  const rms = levers.headcount;
+  const loading = CLIENTS / rms;
+
+  const adminHours = 48 * (1 - 0.55 * saturate(a));
+  const servicingHours = loading * 0.42 * (1 - 0.45 * saturate(d));
+  const availableHours = Math.max(0, HOURS - adminHours - servicingHours);
+  const willingHours = 26 * (1 + 1.6 * saturate(i, 2.5));
+  const opportunities = loading * 0.17 * (1 + 0.9 * saturate(q));
+
+  const caps = {
+    effort: willingHours / HOURS_PER_MEETING,
+    time: availableHours / HOURS_PER_MEETING,
+    pipeline: opportunities,
+  };
+  const binding = Object.keys(caps).reduce((low, k) => (caps[k] < caps[low] ? k : low));
+  const meetings = caps[binding];
+
+  const conversion = 0.24 * (1 + 0.7 * saturate(c)) * (1 + 0.25 * saturate(p));
+  const revenuePerSale = 1.3 * (1 + 0.3 * saturate(p));
+  const revenuePerRm = meetings * conversion * revenuePerSale * 12;
+  const revenue = revenuePerRm * rms;
+  const cost = rms * 120 + revenue * 0.15 * i + rms * 30 * a + rms * 12 * c + 4000 * d + 2500 * q + 3000 * p;
+
+  return { loading, adminHours, servicingHours, availableHours, willingHours, caps, binding, meetings, revenuePerRm, revenue, cost, net: revenue - cost };
+}
+
+// Diminishing returns within a lever: 0 → 0, 1 → 1, concave in between.
+function saturate(x, k = 2.2) {
+  return (1 - Math.exp(-k * x)) / (1 - Math.exp(-k));
+}
+
+function getMarginal(key) {
+  const lever = LEVERS.find((l) => l.key === key);
+  if (state[key] >= lever.max) return null;
+  const next = { ...state, [key]: Math.min(lever.max, state[key] + 10) };
+  return simulate(next).net - simulate(state).net;
+}
+
+function formatMoney(k) {
+  const abs = Math.abs(k);
+  const sign = k < 0 ? "−" : "";
+  return abs >= 1000 ? `${sign}$${(abs / 1000).toFixed(1)}m` : `${sign}$${abs.toFixed(0)}k`;
+}
+
+function formatSigned(k) {
+  if (Math.abs(k) < 0.5) return "±$0k";
+  return (k > 0 ? "+" : "") + formatMoney(k);
+}
+
+function buildLevers() {
+  const root = document.getElementById("levers");
+  let group = null;
+  for (const lever of LEVERS) {
+    if (lever.group !== group) {
+      group = lever.group;
+      const g = document.createElement("div");
+      g.className = "eyebrow group-label";
+      g.textContent = group;
+      root.appendChild(g);
+    }
+    const el = document.createElement("div");
+    el.className = "lever";
+    el.innerHTML = `
+      <div class="lever-head">
+        <label for="lv-${lever.key}">${lever.label}</label>
+        <span class="lever-value num" id="val-${lever.key}"></span>
+      </div>
+      <input type="range" id="lv-${lever.key}" min="${lever.min}" max="${lever.max}" step="${lever.step}">
+      <div class="lever-foot">
+        <span>${lever.desc}</span>
+        <span class="marginal" id="mg-${lever.key}"></span>
+      </div>`;
+    root.appendChild(el);
+    el.querySelector("input").addEventListener("input", (e) => {
+      state[lever.key] = Number(e.target.value);
+      activeScenario = null;
+      render();
+    });
+  }
+
+  const sweep = document.getElementById("sweep");
+  for (const lever of LEVERS) {
+    const opt = document.createElement("option");
+    opt.value = lever.key;
+    opt.textContent = lever.label;
+    sweep.appendChild(opt);
+  }
+  sweep.value = sweepKey;
+  sweep.addEventListener("change", (e) => {
+    sweepKey = e.target.value;
+    render();
+  });
+
+  document.querySelectorAll("[data-scenario]").forEach((btn) => {
+    btn.addEventListener("click", () => loadScenario(btn.dataset.scenario));
+  });
+
+  document.getElementById("legend").innerHTML =
+    `<span><i class="line-key"></i>Net contribution</span>` +
+    `<span><i class="dash-key"></i>Current setting</span>` +
+    Object.values(CONSTRAINTS).map((c) => `<span><i class="swatch" style="background:${c.color};opacity:.35"></i>${c.label} binds</span>`).join("");
+}
+
+function loadScenario(name) {
+  state = { ...SCENARIOS[name].levers };
+  activeScenario = name;
+  render();
+}
+
+function render() {
+  const result = simulate(state);
+  const base = simulate(BASELINE);
+
+  for (const lever of LEVERS) {
+    document.getElementById(`lv-${lever.key}`).value = state[lever.key];
+    document.getElementById(`val-${lever.key}`).textContent = state[lever.key] + lever.unit;
+    const mg = getMarginal(lever.key);
+    const el = document.getElementById(`mg-${lever.key}`);
+    const step = lever.key === "headcount" ? "+10 RMs" : "+10";
+    if (mg === null) {
+      el.textContent = "at maximum";
+      el.className = "marginal flat";
+    } else {
+      el.textContent = `${step}: ${formatSigned(mg)}`;
+      el.className = "marginal " + (mg > 50 ? "up" : mg < -50 ? "down" : "flat");
+    }
+  }
+
+  document.querySelectorAll("[data-scenario]").forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(btn.dataset.scenario === activeScenario));
+  });
+  document.getElementById("talk").innerHTML = activeScenario
+    ? SCENARIOS[activeScenario].talk
+    : `<strong>Custom settings.</strong> ${CONSTRAINTS[result.binding].label} is the binding constraint. Levers that relieve it show a positive figure; levers that act on a slack constraint only add cost.`;
+
+  renderKpis(result, base);
+  renderCaps(result);
+  renderCurve(result);
+}
+
+function renderKpis(r, base) {
+  const rows = [
+    ["revenue", r.revenue, base.revenue, formatMoney],
+    ["perrm", r.revenuePerRm, base.revenuePerRm, formatMoney],
+    ["cost", r.cost, base.cost, formatMoney],
+    ["net", r.net, base.net, formatMoney],
+  ];
+  for (const [id, value, baseValue, fmt] of rows) {
+    document.getElementById(`k-${id}`).textContent = fmt(value);
+    const diff = value - baseValue;
+    const el = document.getElementById(`d-${id}`);
+    const isCost = id === "cost";
+    if (Math.abs(diff) < 0.5) {
+      el.textContent = "baseline";
+      el.className = "delta";
+    } else {
+      el.textContent = `${formatSigned(diff)} vs baseline`;
+      const isGood = isCost ? diff < 0 : diff > 0;
+      el.className = "delta " + (isGood ? "up" : "down");
+    }
+  }
+}
+
+function renderCaps(r) {
+  const max = Math.max(...Object.values(r.caps), 1) * 1.08;
+  const root = document.getElementById("caps");
+  root.innerHTML = "";
+  for (const [key, meta] of Object.entries(CONSTRAINTS)) {
+    const value = r.caps[key];
+    const row = document.createElement("div");
+    row.className = "cap" + (key === r.binding ? " binding" : "");
+    row.innerHTML = `
+      <div class="cap-label"><i class="swatch" style="background:${meta.color}"></i><span>${meta.label}<small>${meta.sub}</small></span></div>
+      <div class="cap-track">
+        <div class="cap-bar" style="width:${(value / max) * 100}%;background:${meta.color}"></div>
+        <div class="cap-limit" style="left:${(r.meetings / max) * 100}%" title="Meetings actually held"></div>
+      </div>
+      <div class="cap-value num">${value.toFixed(1)}</div>`;
+    root.appendChild(row);
+  }
+  const meta = CONSTRAINTS[r.binding];
+  document.getElementById("binding-pill").innerHTML = `<i class="swatch" style="background:${meta.color}"></i>${meta.label} binds · ${r.meetings.toFixed(1)} meetings`;
+  document.getElementById("hours").textContent =
+    `Each RM carries ${Math.round(r.loading)} clients. Of 150 working hours, servicing takes ${r.servicingHours.toFixed(0)} and admin ${r.adminHours.toFixed(0)}, leaving ${r.availableHours.toFixed(0)} for selling. RMs are willing to sell for ${r.willingHours.toFixed(0)}. The black tick marks the meetings actually held.`;
+}
+
+function renderCurve(current) {
+  const svg = document.getElementById("curve");
+  const lever = LEVERS.find((l) => l.key === sweepKey);
+  const W = 720, H = 300, m = { top: 16, right: 16, bottom: 36, left: 56 };
+  const N = 60;
+  const points = [];
+  for (let n = 0; n <= N; n++) {
+    const x = lever.min + ((lever.max - lever.min) * n) / N;
+    const r = simulate({ ...state, [lever.key]: x });
+    points.push({ x, net: r.net / 1000, binding: r.binding, revenue: r.revenue / 1000 });
+  }
+  const ys = points.map((p) => p.net);
+  const [yMin, yMax, ticks] = niceScale(Math.min(0, ...ys), Math.max(0, ...ys));
+  const sx = (x) => m.left + ((x - lever.min) / (lever.max - lever.min)) * (W - m.left - m.right);
+  const sy = (y) => m.top + (1 - (y - yMin) / (yMax - yMin)) * (H - m.top - m.bottom);
+
+  let out = `<desc id="curve-desc">Annual net contribution as ${lever.label.toLowerCase()} moves across its range, with background bands showing which constraint binds.</desc>`;
+
+  let start = 0;
+  for (let n = 1; n <= points.length; n++) {
+    if (n === points.length || points[n].binding !== points[start].binding) {
+      const x0 = start === 0 ? sx(points[0].x) : sx((points[start - 1].x + points[start].x) / 2);
+      const x1 = n === points.length ? sx(points[n - 1].x) : sx((points[n - 1].x + points[n].x) / 2);
+      out += `<rect x="${x0}" y="${m.top}" width="${Math.max(0, x1 - x0)}" height="${H - m.top - m.bottom}" fill="${CONSTRAINTS[points[start].binding].color}" fill-opacity="0.14"></rect>`;
+      start = n;
+    }
+  }
+
+  for (const t of ticks) {
+    out += `<line x1="${m.left}" x2="${W - m.right}" y1="${sy(t)}" y2="${sy(t)}" stroke="var(--rule)" stroke-width="${t === 0 ? 1.5 : 1}" ${t === 0 ? 'stroke-dasharray="0"' : ""}></line>`;
+    out += `<text x="${m.left - 8}" y="${sy(t) + 4}" text-anchor="end">${t === 0 ? "$0" : (t < 0 ? "−" : "") + "$" + Math.abs(t) + "m"}</text>`;
+  }
+  const xTicks = 5;
+  for (let n = 0; n <= xTicks; n++) {
+    const x = lever.min + ((lever.max - lever.min) * n) / xTicks;
+    out += `<text x="${sx(x)}" y="${H - m.bottom + 18}" text-anchor="middle">${Math.round(x)}</text>`;
+  }
+  out += `<text x="${(m.left + W - m.right) / 2}" y="${H - 4}" text-anchor="middle">${lever.label}${lever.key === "headcount" ? " (RMs)" : " (0–100)"}</text>`;
+
+  const path = points.map((p, n) => `${n ? "L" : "M"}${sx(p.x).toFixed(1)},${sy(p.net).toFixed(1)}`).join("");
+  out += `<path d="${path}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"></path>`;
+
+  const cx = sx(state[lever.key]);
+  const cy = sy(current.net / 1000);
+  out += `<line x1="${cx}" x2="${cx}" y1="${m.top}" y2="${H - m.bottom}" stroke="var(--ink-3)" stroke-width="1.5" stroke-dasharray="4 4"></line>`;
+  out += `<circle cx="${cx}" cy="${cy}" r="5" fill="var(--ink)" stroke="var(--surface)" stroke-width="2"></circle>`;
+
+  const best = points.reduce((b, p) => (p.net > b.net ? p : b));
+  out += `<g id="hover" visibility="hidden"><line id="hover-line" y1="${m.top}" y2="${H - m.bottom}" stroke="var(--ink-2)" stroke-width="1"></line><circle id="hover-dot" r="4" fill="var(--ink)" stroke="var(--surface)" stroke-width="2"></circle></g>`;
+  out += `<rect x="${m.left}" y="${m.top}" width="${W - m.left - m.right}" height="${H - m.top - m.bottom}" fill="transparent" id="hit"></rect>`;
+  svg.innerHTML = out;
+
+  document.getElementById("curve-note").textContent =
+    `Holding the other levers where they are, net contribution peaks at ${lever.label.toLowerCase()} ≈ ${Math.round(best.x)}${lever.unit} (${formatMoney(best.net * 1000)}). Current setting: ${state[lever.key]}${lever.unit} (${formatMoney(current.net)}).`;
+
+  const hit = document.getElementById("hit");
+  const tooltip = document.getElementById("tooltip");
+  const hover = document.getElementById("hover");
+  const box = document.getElementById("chart-box");
+  hit.addEventListener("pointermove", (e) => {
+    const rect = svg.getBoundingClientRect();
+    const vx = ((e.clientX - rect.left) / rect.width) * W;
+    const idx = Math.max(0, Math.min(N, Math.round(((vx - m.left) / (W - m.left - m.right)) * N)));
+    const p = points[idx];
+    hover.setAttribute("visibility", "visible");
+    document.getElementById("hover-line").setAttribute("x1", sx(p.x));
+    document.getElementById("hover-line").setAttribute("x2", sx(p.x));
+    document.getElementById("hover-dot").setAttribute("cx", sx(p.x));
+    document.getElementById("hover-dot").setAttribute("cy", sy(p.net));
+    const meta = CONSTRAINTS[p.binding];
+    tooltip.innerHTML = `<strong class="num">${lever.label}: ${Math.round(p.x)}${lever.unit}</strong><span>Net contribution <span class="num">${formatMoney(p.net * 1000)}</span></span><span>Revenue <span class="num">${formatMoney(p.revenue * 1000)}</span></span><span style="display:flex;align-items:center;gap:6px"><i class="swatch" style="background:${meta.color}"></i>${meta.label} binds</span>`;
+    tooltip.hidden = false;
+    const px = (sx(p.x) / W) * rect.width;
+    const left = px > rect.width / 2 ? px - tooltip.offsetWidth - 12 : px + 12;
+    tooltip.style.left = `${left}px`;
+    tooltip.style.top = `${(m.top / H) * rect.height + 4}px`;
+  });
+  hit.addEventListener("pointerleave", () => {
+    hover.setAttribute("visibility", "hidden");
+    tooltip.hidden = true;
+  });
+}
+
+function niceScale(lo, hi) {
+  const span = hi - lo || 1;
+  const raw = span / 5;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map((s) => s * mag).find((s) => s >= raw);
+  const min = Math.floor(lo / step) * step;
+  const max = Math.ceil(hi / step) * step;
+  const ticks = [];
+  for (let t = min; t <= max + step / 2; t += step) ticks.push(Math.round(t * 100) / 100);
+  return [min, max, ticks];
+}
+
+buildLevers();
+loadScenario("baseline");
+</script>
