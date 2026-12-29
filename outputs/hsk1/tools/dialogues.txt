@@ -1,0 +1,20 @@
+name|你 叫 什么 名字 ？|我 叫 小 雪|What's your name?|My name is Xiaoxue.
+who|那 个 人 是 谁 ？|他 是 我 哥哥|Who is that person?|He's my older brother.
+age|你 女儿 几 岁 了 ？|她 六 岁 了|How old is your daughter?|She's six.
+where|你 去 哪儿 ？|我 去 学校|Where are you going?|I'm going to school.
+where|你 的 手机 在 哪里 ？|在 桌子 上|Where is your phone?|On the table.
+time|现在 几 点 ？|三 点 十 分|What time is it now?|Ten past three.
+time|你 几 点 下班 ？|下午 五 点 半|What time do you finish work?|Half past five in the afternoon.
+date|今天 几 月 几 号 ？|九 月 二 十 号|What's the date today?|The twentieth of September.
+price|这 件 衣服 多少 钱 ？|两 百 块|How much is this item of clothing?|Two hundred yuan.
+drink|你 想 喝 什么 ？|我 想 喝 牛奶|What would you like to drink?|I'd like some milk.
+weather|今天 天气 怎么样 ？|很 热 ， 没有 下雨|How's the weather today?|Hot, and no rain.
+how|你 怎么 去 公司 ？|我 坐 火车 去|How do you get to the office?|I go by train.
+job|你 妈妈 做 什么 工作 ？|她 是 医生|What does your mum do?|She's a doctor.
+thanks|谢谢 你 ！|不客气|Thank you!|You're welcome.
+sorry|对不起 ， 我 来 晚 了|没关系|Sorry, I'm late.|It doesn't matter.
+skill|你 会 开车 吗 ？|不 会 ， 我 想 学|Can you drive?|No, but I'd like to learn.
+have|你 有 男朋友 吗 ？|没有|Do you have a boyfriend?|No, I don't.
+doing|他 正在 做 什么 ？|他 正在 睡觉|What is he doing right now?|He's sleeping.
+count|你们 学校 有 多少 学生 ？|一 千 个|How many students are at your school?|One thousand.
+bye|我 回 家 了 ， 再见 ！|明天 见|I'm going home, bye!|See you tomorrow.

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>HSK 1 daily practice</title>
+<meta name="claude:search" content="Mandarin Chinese practice app for the HSK 1 test. A short daily session teaches new words with spaced repetition, plus separate listening, reading, writing and speaking drills and a 40-question practice exam. Red and white Chinese exercise-book look with a wall of characters that ink in as they are learned. Flashcards, stroke order, tones, pinyin.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1212);--ink:light-dark(#1b1413,#f8ecea);--soft:light-dark(#6a5653,#c5aaa6);--red:light-dark(#c22a1c,#a72518);--line:light-dark(#efb8b1,#6d3a35);--wash:light-dark(#fdf0ee,#2b1a19);--accent:light-dark(#b32517,#ff9b8d);--blue:light-dark(#1b4b8f,#9cc3ff);--ok:light-dark(#1b4b8f,#2f64ad)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.zh{font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;font-weight:700}
+.in{max-width:1080px;margin:auto;padding-inline:max(16px,3vw)}
+h1,h2,p{margin:0}h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:800;letter-spacing:-.02em}h2{font-size:24px;line-height:1.2}
+.soft{color:var(--soft)}.small{font-size:14px}
+nav{border-bottom:1px solid var(--line)}
+nav .in{display:flex;overflow-x:auto}
+nav a{flex:none;padding:12px 10px;min-height:44px;color:var(--ink);text-decoration:none;border-bottom:3px solid transparent}
+nav a[aria-current]{border-color:var(--red);font-weight:600}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;padding:9px 18px;border:1.5px solid var(--ink);background:transparent;border-radius:6px;cursor:pointer}
+button.main{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hero{background:var(--red);color:#fff}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center;padding-block:clamp(24px,4vw,48px)}
+.hero button{background:#fff;color:#a01f13;border-color:#fff;font-weight:600;font-size:18px;padding:12px 28px}
+.hero p{margin-block:14px 20px;max-width:46ch}
+.hero :focus-visible{outline-color:#fff}
+.mi{position:relative;aspect-ratio:1;width:min(100%,340px);margin:auto;background:#fff;color:#1b1413;border:3px solid #c22a1c;outline:3px solid #fff}
+.mi>svg.grid{position:absolute;inset:0;width:100%;height:100%}
+.mi>div{position:absolute;inset:0}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.facts div{padding:18px 12px 18px 0}.facts b{display:block;font-size:28px;line-height:1.1}
+main{padding-bottom:56px}section{padding-top:28px}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));border:solid var(--line);border-width:1px 0 0 1px;margin-top:16px}
+.wall button{border:solid var(--line);border-width:0 1px 1px 0;border-radius:0;padding:8px 2px;min-height:60px;font-size:21px;color:var(--soft);opacity:.62;font-weight:500}
+.wall button.k{color:var(--ink);opacity:1;font-weight:700;background:var(--wash)}.wall button.s{background:var(--red);color:#fff;opacity:1}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.card{border:1px solid var(--line);background:var(--wash);border-radius:8px;padding:clamp(18px,4vw,36px);max-width:760px;margin:16px auto 0;text-align:center}
+.prompt{min-height:120px;display:grid;place-content:center;justify-items:center;gap:8px;margin-block:10px 20px}
+.big{font-size:clamp(52px,12vw,88px);line-height:1.15}.mid{font-size:clamp(24px,5vw,34px);line-height:1.5}
+.py{color:var(--accent);font-size:19px}
+ruby{ruby-position:over;margin-inline:3px}rt{font:400 14px "Schibsted Grotesk",sans-serif;color:var(--accent)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts.one{grid-template-columns:minmax(0,1fr)}
+.opts button{min-height:56px;background:var(--bg);border-color:var(--line)}.opts .zh{font-size:22px}.opts button:has(ruby){padding-top:20px}
+.opts button.right{background:var(--ok);border-color:var(--ok);color:#fff}.opts button.right rt{color:#fff}
+.opts button.wrong{border:2px solid var(--red);text-decoration:line-through}
+.after{min-height:96px;margin-top:16px;display:grid;gap:10px;justify-items:center;align-content:start}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;max-width:760px;margin:20px auto 0}.bar i{display:block;height:100%;background:var(--red)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;margin-top:16px}
+canvas{width:100%;height:180px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+input,select{min-height:44px;font-size:16px;padding:8px 10px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg)}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:28px;width:min(92vw,420px);text-align:center}
+dialog::backdrop{background:#0008}
+ol.miss{padding-left:22px;text-align:left}ol.miss li{margin-block:26px}ol.miss button{margin-left:10px}
+footer{border-top:1px solid var(--line);padding-block:20px 40px}footer a{color:var(--blue)}
+@media(max-width:640px){.hero .in,.two{grid-template-columns:minmax(0,1fr)}.hero .mi{width:min(64vw,250px)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.opts:not(.short){grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<nav aria-label="Practice"><div class="in" id="nav"></div></nav>
+<main id="main"><div class="in"><section><p>Loading words…</p></section></div></main>
+<dialog id="word"></dialog>
+<footer><div class="in small soft">
+<p id="saved" role="status"></p>
+<p>Word list: 294 of the 300 words reported for HSK 1, from <a href="https://github.com/drkameleon/complete-hsk-vocabulary">complete-hsk-vocabulary</a>. Compare it with the official list before the test.</p>
+<p>Word and tone recordings: <a href="https://github.com/hugolpz/audio-cmn">Audio-CMN</a> (CC BY-SA 4.0, 2015), Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez, trimmed and levelled. Sentences and 20 words use the Kokoro computer voice. Stroke data: Make Me a Hanzi and hanzi-writer-data, Arphic Public License.</p>
+</div></footer>
+<script src="hanzi-writer.min.js"></script>
+<script type="module" src="app.js"></script>
+</body></html>
